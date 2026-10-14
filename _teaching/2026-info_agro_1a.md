@@ -286,6 +286,80 @@ if __name__ == "__main__":
 
 </details>
 
+### 10.4. Exercice Données sur le maı̈s - DIY
+
+<details markdown="1">
+<summary>Voir la correction</summary>
+
+```python
+# 1. Imports section
+# It's empty as we don't need any external package on this script
+
+
+# 2. Functions section
+def lire_csv2list(nom_fichier):
+    """
+    lit un fichier CSV et returne:
+        1. une liste contenant l'entête (un element de la liste = un nom d'une colonne)
+        2. une liste des listes contenant les données : un élement de la prémiere liste est une ligne
+                                                        un élement de la déuxieme est un valeur 
+    """
+    fichier = open(nom_fichier,"r", encoding="utf-8") # ouverture du fichier
+    entete = fichier.readline()     # lecture de la première ligne
+    entete = entete.replace('\n', '') # suppression du saut de ligne
+    entete = entete.split('\t')     # decoupe de la chaîne
+
+    data = fichier.readlines()      # lecture du reste du fichier
+    liste_data = []                 
+    for ligne in data:
+        ligne = ligne.replace('\n', '') # suppression du saut de ligne
+        ligne = ligne.split('\t')       # decoupe de la chaîne
+        liste_data.append(ligne)
+
+    fichier.close()
+    return entete, liste_data
+
+def afficher_contenu_csv(nom_fichier):
+    """
+    Utilise la fonction `lire_csv2list` pour afficher les données en suivant le format:
+        ligne <nombre de la ligne>:
+            <nom_colonne> = <valeur_colonne>
+            .
+            .
+            . 
+    """
+    entete, data = lire_csv2list(nom_fichier)
+    for i, ligne in enumerate(data):
+        print(f"ligne {i}:")
+        for j, value in enumerate(ligne):
+            print(f"\t{entete[j]} : {value}")
+
+def extraire_colonne(nom_fichier, colonne):
+    """
+    Utilise la fonction `lire_csv2list`
+    et retourner une chaine avec le nom d'une colonne et son contenu.
+    """
+    entete, data = lire_csv2list(nom_fichier)
+    liste_col = [ligne[colonne] for ligne in data]
+    nom_col = entete[colonne]
+    return nom_col, liste_col
+
+
+# 3. Main routine section
+if __name__ == "__main__":
+    # entete, data = lire_csv2list("donnees_mais.txt")
+    # print(entete)
+    # print(data)
+
+    afficher_contenu_csv("donnees_mais.txt")
+
+    nom_colonne, valeurs = extraire_colonne("donnees_mais.txt",2)
+    print(nom_colonne)
+    print(valeurs)
+```
+
+</details>
+
 ## Pour les éleves avancés
 
 Vous maîtrisez la programmation en Python. Vous avez réalisé au moins tous les exercices obligatoires des TDs 1,2,3 et 4. Je vous propose de programmer un petit « grep ».
