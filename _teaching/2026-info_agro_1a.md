@@ -360,6 +360,124 @@ if __name__ == "__main__":
 
 </details>
 
+## TD 5 et 6 (Bases des données)
+
+### Excercice 1b : requêtes simples sur la base de données `client_commande`
+
+<details markdown="1">
+<summary>Voir la correction</summary>
+
+```sql
+-- Q.1.5
+SELECT DISTINCT LOCALITE 
+FROM client
+ORDER BY LOCALITE
+
+-- Q.1.6
+SELECT NCOM, DATECOM
+FROM commande
+WHERE DATECOM > "2008-12-21" AND DATECOM < "2009-01-01"
+
+-- Q.1.7
+SELECT LIBELLE, QSTOCK
+FROM produit
+WHERE LIBELLE LIKE "%SAPIN%"
+
+-- Q.1.8
+SELECT LIBELLE, PRIX, QSTOCK
+FROM produit
+WHERE PRIX < 200 AND QSTOCK > 150
+
+-- Q.1.9
+SELECT NCLI, NOM, LOCALITE
+FROM client
+WHERE CAT = "B1" AND LOCALITE <> "Paris"
+```
+
+</details>
+
+### Excercice 2a : requêtes simples sur la base de données `client_commande`
+
+<details markdown="1">
+<summary>Voir la correction</summary>
+
+```sql
+-- La requête 2.3 est fausse, dans son état
+-- il n'existe pas de liason entre les tables commande et detail,
+-- le moteur SQL affiche donc le detail pour tous les produits
+-- et pas seulement pour les associés à la commande "30188"
+
+SELECT NOM, commande.NCOM, detail.NCOM, LIBELLE, PRIX, QCOM
+FROM client, commande, detail, produit
+WHERE client.NCLI = commande.NCLI
+AND detail.NPRO = produit.NPRO
+AND commande.NCOM = "30188"
+
+-- La correction est simple, il suffit de lier ces deux tableaux:
+
+SELECT NOM, commande.NCOM, detail.NCOM, LIBELLE, PRIX, QCOM
+FROM client, commande, detail, produit
+WHERE client.NCLI = commande.NCLI
+AND commande.NCOM = detail.NCOM
+AND detail.NPRO = produit.NPRO
+AND commande.NCOM = "30188"
+```
+
+</details>
+
+### Exercice 2b : requêtes sur la BD `client_commande`
+
+<details markdown="1">
+<summary>Voir la correction</summary>
+
+```sql
+-- Q.2.4.
+SELECT produit.LIBELLE, produit.PRIX, detail.QCOM
+FROM commande, detail, produit
+WHERE commande.NCLI = "B512"
+AND commande.NCOM = detail.NCOM
+AND detail.NPRO = produit.NPRO
+
+-- Q.2.5.
+SELECT commande.NCOM, produit.LIBELLE, produit.PRIX, detail.QCOM
+FROM commande, detail, produit, client
+WHERE client.NOM = "FERARD"
+AND client.NCLI = commande.NCLI
+AND commande.NCOM = detail.NCOM
+AND detail.NPRO = produit.NPRO
+ORDER BY commande.NCOM ASC, produit.LIBELLE ASC
+
+-- Q.2.6.
+SELECT client.NOM
+FROM client, commande
+WHERE client.NCLI = commande.NCLI
+AND commande.DATECOM > "2008-12-31"
+
+-- Q.2.7.
+SELECT produit.LIBELLE, commande.DATECOM
+FROM commande, detail, produit
+WHERE commande.NCOM = detail.NCOM
+AND detail.NPRO = produit.NPRO
+AND commande.DATECOM > "2008-12-21" AND commande.DATECOM < "2009-01-01"
+
+-- Q.2.8.
+SELECT client.LOCALITE
+FROM commande, detail, produit, client
+WHERE produit.NPRO = "CS464"
+AND client.NCLI = commande.NCLI
+AND commande.NCOM = detail.NCOM
+AND detail.NPRO = produit.NPRO
+
+-- Q.2.9.
+SELECT DISTINCT produit.LIBELLE
+FROM produit, detail
+WHERE produit.NPRO = detail.NPRO
+AND produit.LIBELLE LIKE "%SAPIN%"
+```
+
+</details>
+
+
 ## Pour les éleves avancés
 
 Vous maîtrisez la programmation en Python. Vous avez réalisé au moins tous les exercices obligatoires des TDs 1,2,3 et 4. Je vous propose de programmer un petit « grep ».
