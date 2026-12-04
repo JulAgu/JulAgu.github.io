@@ -360,7 +360,7 @@ if __name__ == "__main__":
 
 </details>
 
-## TD 5 et 6 (Bases des données)
+## TD 5(1) et 6(2) (Bases des données)
 
 ### Excercice 1b : requêtes simples sur la base de données `client_commande`
 
@@ -473,6 +473,132 @@ SELECT DISTINCT produit.LIBELLE
 FROM produit, detail
 WHERE produit.NPRO = detail.NPRO
 AND produit.LIBELLE LIKE "%SAPIN%"
+```
+
+</details>
+
+### Exercice 3b : fonctions agrégatives sur la BD `client_commande`
+
+<details markdown="1">
+<summary>Voir la correction</summary>
+
+```sql
+-- Q.3.4. 
+SELECT SUM(produit.PRIX * detail.QCOM)
+FROM produit, detail
+WHERE produit.NPRO = detail.NPRO
+AND produit.LIBELLE LIKE "%SAPIN%"
+
+-- Q.3.5.
+SELECT COUNT(produit.NPRO)
+FROM produit, detail
+WHERE produit.NPRO = detail.NPRO
+AND produit.LIBELLE LIKE "%SAPIN%"
+
+--Q.3.6.
+SELECT SUM(detail.QCOM)
+FROM produit, detail
+WHERE produit.NPRO = detail.NPRO
+AND produit.LIBELLE LIKE "%SAPIN%"
+
+--Q.3.7.
+SELECT produit.LIBELLE, produit.QSTOCK as StockSansCompterCommandes
+FROM produit
+-- Une variante qui affiche le stock et les quantités commandés 
+SELECT produit.LIBELLE, produit.QSTOCK AS StockSansCompterCommandes, COALESCE(SUM(detail.QCOM), 0) AS QteCommande
+FROM produit
+LEFT JOIN detail ON (produit.NPRO = detail.NPRO)
+GROUP BY produit.NPRO, produit.QSTOCK
+-- Une autre variente en affichant le stock "réel"
+SELECT produit.LIBELLE, produit.QSTOCK - COALESCE(SUM(detail.QCOM), 0) AS StockNet
+FROM produit
+LEFT JOIN detail ON (produit.NPRO = detail.NPRO)
+GROUP BY produit.NPRO, produit.QSTOCK
+
+--Q.3.8.
+SELECT COUNT(DISTINCT commande.NCOM)
+FROM commande, detail, produit
+WHERE detail.NCOM = commande.NCOM
+AND detail.NPRO = produit.NPRO
+AND produit.LIBELLE LIKE "%ACIER%"
+```
+
+</details>
+
+### Exercice 4 : Sous-requêtes sur la BD `client_commande`
+
+<details markdown="1">
+<summary>Voir la correction</summary>
+
+```sql
+--Q.4.1
+SELECT detail.NPRO
+FROM detail, commande
+WHERE detail.NCOM = commande.NCOM
+AND commande.DATECOM = "2008-12-23"
+AND detail.NPRO NOT IN 
+	(
+	SELECT NPRO
+	FROM detail, commande
+	WHERE detail.NCOM = commande.NCOM
+	AND commande.DATECOM = "2009-01-02"
+	)
+	
+--Q.4.2.
+SELECT detail.NPRO
+FROM detail, commande
+WHERE detail.NCOM = commande.NCOM
+AND commande.DATECOM = "2009-01-02"
+AND detail.NPRO NOT IN
+	(
+	SELECT NPRO
+	FROM detail, commande
+	WHERE detail.NCOM = commande.NCOM
+	AND commande.DATECOM = "2008-12-2008"
+	)
+
+--Q.4.3.
+SELECT LIBELLE
+FROM produit
+WHERE produit.QSTOCK =
+	(
+	SELECT MIN(QSTOCK)
+	FROM produit
+	)
+```
+
+</details>
+
+### Exercice 5 : Requêtes sur la BD `client_commande`
+
+<details markdown="1">
+<summary>Voir la correction</summary>
+
+```sql
+-- Q.5.1.
+--1
+SELECT CAT, SUM(COMPTE), AVG(COMPTE), COUNT(*)
+FROM client
+GROUP BY CAT
+
+--2
+SELECT LOCALITE, SUM(COMPTE), AVG(COMPTE), COUNT(*)
+FROM client
+GROUP BY LOCALITE
+
+--3
+SELECT LOCALITE, CAT, SUM(COMPTE), AVG(COMPTE), COUNT(*)
+FROM client
+GROUP BY LOCALITE, CAT
+
+--Q.5.2.
+SELECT LIBELLE, LOCALITE, SUM(QCOM)
+FROM produit, detail, commande, client
+WHERE  produit.NPRO = detail.NPRO
+AND detail.NCOM = commande.NCOM
+AND commande.NCLI = client.NCLI
+GROUP BY LIBELLE, LOCALITE
+HAVING QCOM > 100
 ```
 
 </details>
