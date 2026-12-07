@@ -1,0 +1,465 @@
+/* ==========================================================================
+   NEXT-WORD PREDICTION
+   Interactive explainer: the text so far, the candidate words as bars,
+   a random draw, then the chosen word joins the text.
+   Markup: _pages/next-word.md
+   Behaviour: assets/js/next-word.js
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   >>> EDIT HERE <<<
+   -------------------------------------------------------------------------- */
+$nw-accent      : $custom-color;                 // bars, generated words, main button
+$nw-accent-soft : mix(#fff, $custom-color, 85%); // background of generated words
+$nw-text-size   : 1.45em;                        // size of the sentence
+/* -------------------------------------------------------------------------- */
+
+.nw {
+  margin: 1.5em 0 2em;
+  padding: 1.25em 1.25em 1em;
+  border: 1px solid $border-color;
+  border-radius: $border-radius;
+  background-color: #fff;
+  text-align: left;
+
+  button {
+    font-family: $sans-serif;
+    cursor: pointer;
+
+    &:focus-visible {
+      outline: 2px solid $nw-accent;
+      outline-offset: 2px;
+    }
+  }
+}
+
+/* --- the four steps of the loop ----------------------------------------- */
+.nw-steps {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(7em, 1fr));
+  gap: 0;
+  margin: 0 0 1.25em;
+  padding: 0;
+  list-style: none;
+  counter-reset: none;
+
+  li {
+    position: relative;
+    margin: 0;
+    padding: 0.5em 0.6em 0.5em 0;
+    font-size: $type-size-6 !important;
+    color: $gray;
+    line-height: 1.3;
+    border-top: 3px solid $border-color;
+    transition: border-color 0.25s, color 0.25s;
+
+    &.is-on {
+      color: $text-color;
+      border-top-color: $nw-accent;
+    }
+  }
+}
+
+.nw-steps__n {
+  display: inline-block;
+  width: 1.6em;
+  height: 1.6em;
+  margin-right: 0.4em;
+  border-radius: 50%;
+  background-color: $lighter-gray;
+  color: $dark-gray;
+  font-weight: bold;
+  line-height: 1.6em;
+  text-align: center;
+
+  .is-on & {
+    background-color: $nw-accent;
+    color: #fff;
+  }
+}
+
+/* --- the text being written --------------------------------------------- */
+.nw-text {
+  min-height: 3.2em;
+  margin: 0 0 1em !important;
+  font-family: $serif;
+  font-size: $nw-text-size !important;
+  line-height: 1.5;
+  color: $darker-gray;
+  text-align: left;
+}
+
+.nw-word--new {
+  padding: 0.05em 0.25em;
+  border-radius: $border-radius;
+  background-color: $nw-accent-soft;
+  color: mix(#000, $nw-accent, 45%);
+}
+
+.nw-word--last {
+  animation: nw-in 0.45s ease-out;
+}
+
+.nw-cursor {
+  display: inline-block;
+  width: 2px;
+  height: 1em;
+  margin-left: 0.15em;
+  vertical-align: -0.1em;
+  background-color: $nw-accent;
+  animation: nw-blink 1s steps(2) infinite;
+}
+
+@keyframes nw-in {
+  from { opacity: 0; transform: translateY(0.4em); }
+}
+
+@keyframes nw-blink {
+  50% { opacity: 0; }
+}
+
+/* --- meaning space ------------------------------------------------------ */
+.nw-space {
+  margin: 0 0 1.25em;
+  padding: 0;
+
+  svg {
+    display: block;
+    width: 100%;
+    height: 340px;
+    border-radius: $border-radius;
+    background-color: mix(#fff, $lighter-gray, 70%);
+    font-family: $sans-serif;
+  }
+
+  figcaption {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25em 1.25em;
+    margin-top: 0.5em;
+    font-family: $sans-serif;
+    font-size: $type-size-6;
+    color: $gray;
+    text-align: left;
+  }
+}
+
+.nw-key {
+  display: inline-block;
+  margin-right: 0.4em;
+  vertical-align: middle;
+
+  &--dot  { width: 6px;  height: 6px;  border-radius: 50%; background-color: $light-gray; }
+  &--read { width: 9px;  height: 9px;  border-radius: 50%; background-color: $darker-gray; }
+  &--arrow { width: 18px; height: 3px; background-color: $nw-accent; }
+  &--cand { width: 12px; height: 12px; border-radius: 50%; border: 2px solid $nw-accent; background-color: rgba($nw-accent, 0.2); }
+}
+
+.nw-axis {
+  stroke: $border-color;
+  stroke-dasharray: 3 4;
+}
+
+.nw-group {
+  fill: $light-gray;
+  font-size: 11px;
+  font-style: italic;
+}
+
+.nw-dot {
+  fill: $light-gray;
+
+  &--read {
+    fill: $darker-gray;
+    transform-box: fill-box;
+    transform-origin: center;
+  }
+}
+
+.nw-link {
+  stroke: $nw-accent;
+  stroke-linecap: round;
+}
+
+.nw-cand {
+  fill: rgba($nw-accent, 0.18);
+  stroke: $nw-accent;
+  stroke-width: 2;
+  transform-box: fill-box;
+  transform-origin: center;
+  transition: fill 0.12s;
+
+  &.is-hot { fill: rgba($nw-accent, 0.55); }
+  &.is-picked { fill: $nw-accent; }
+}
+
+.nw-arrow {
+  stroke: mix(#000, $nw-accent, 20%);
+  stroke-width: 3;
+  stroke-linecap: round;
+}
+
+.nw-arrowhead {
+  fill: mix(#000, $nw-accent, 20%);
+}
+
+.nw-label {
+  fill: $dark-gray;
+  font-size: 11px;
+
+  &--cand {
+    fill: mix(#000, $nw-accent, 45%);
+    font-size: 12px;
+    font-weight: bold;
+  }
+
+  &--ctx {
+    fill: mix(#000, $nw-accent, 20%);
+    font-size: 12px;
+    font-weight: bold;
+    font-style: italic;
+  }
+}
+
+/* step 2: the words read light up one after another, the arrow pulses */
+.is-vec .nw-dot--read { animation: nw-pulse 0.5s ease-in-out 2; }
+.is-vec .nw-arrow { animation: nw-glow 0.55s ease-in-out 2; }
+/* step 3: the candidates pulse as they get their scores */
+.is-score .nw-cand { animation: nw-pulse 0.6s ease-in-out; }
+
+@keyframes nw-pulse {
+  50% { transform: scale(1.7); }
+}
+
+@keyframes nw-glow {
+  50% { stroke-width: 6; }
+}
+
+/* --- candidate bars ----------------------------------------------------- */
+.nw-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.25em 1em;
+  margin-bottom: 0.4em;
+  font-size: $type-size-6;
+  font-weight: bold;
+  color: $gray;
+}
+
+.nw-head__hint {
+  font-weight: normal;
+}
+
+.nw-bars {
+  min-height: 11em;
+  transition: opacity 0.25s;
+
+  &.is-fading {
+    opacity: 0.2;
+  }
+}
+
+.nw-bar {
+  display: grid;
+  grid-template-columns: 7.5em minmax(0, 1fr) 3.5em;
+  align-items: center;
+  gap: 0.75em;
+  width: 100%;
+  margin: 0;
+  padding: 0.3em 0.4em;
+  border: 0;
+  border-radius: $border-radius;
+  background: none;
+  color: $text-color;
+  font-size: 0.95em;
+  text-align: left;
+  transition: background-color 0.12s;
+
+  &:hover:not(:disabled) {
+    background-color: $lighter-gray;
+  }
+
+  &:disabled {
+    cursor: default;
+  }
+
+  &.is-hot {
+    background-color: $lighter-gray;
+  }
+
+  &.is-picked {
+    background-color: $nw-accent-soft;
+    color: $darker-gray;
+    font-weight: bold;
+  }
+}
+
+.nw-bar__word {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  text-align: right;
+  font-family: $serif;
+  font-size: 1.1em;
+}
+
+.nw-bar__track {
+  position: relative;
+  height: 1.1em;
+  border-radius: 2px;
+  background-color: mix(#fff, $lighter-gray, 50%);
+}
+
+.nw-bar__ghost,
+.nw-bar__fill {
+  position: absolute;
+  top: 0;
+  left: 0;
+  height: 100%;
+  border-radius: 2px;
+  transition: width 0.45s ease-out;
+}
+
+.nw-bar__ghost {
+  border: 1px dashed $light-gray;
+}
+
+.nw-bar__fill {
+  background-color: $nw-accent;
+  opacity: 0.85;
+}
+
+.nw-bar__pct {
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  white-space: nowrap;
+}
+
+.nw-done {
+  margin: 0 !important;
+  padding: 2.5em 0;
+  color: $gray;
+  text-align: center !important;
+}
+
+/* --- controls ----------------------------------------------------------- */
+.nw-controls {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.75em 1.5em;
+  margin-top: 1em;
+  padding-top: 1em;
+  border-top: 1px solid $border-color;
+}
+
+.nw-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5em;
+}
+
+.nw-btn {
+  min-height: 2.5em;
+  padding: 0.4em 1em;
+  border: 1px solid $light-gray;
+  border-radius: $border-radius;
+  background-color: #fff;
+  color: $text-color;
+  font-size: $type-size-6;
+  font-weight: bold;
+
+  &:hover:not(:disabled) {
+    border-color: $gray;
+  }
+
+  &:disabled {
+    opacity: 0.45;
+    cursor: default;
+  }
+
+  &--main {
+    border-color: $nw-accent;
+    background-color: $nw-accent;
+    color: #fff;
+
+    &:hover:not(:disabled) {
+      border-color: $link-color-hover;
+      background-color: $link-color-hover;
+    }
+  }
+
+  &--quiet {
+    border-color: transparent;
+    text-decoration: underline;
+  }
+}
+
+.nw-temp {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  font-size: $type-size-6;
+
+  button {
+    min-height: 2.5em;
+    margin-left: -1px;
+    padding: 0.4em 0.8em;
+    border: 1px solid $light-gray;
+    background-color: #fff;
+    color: $text-color;
+
+    &:first-of-type {
+      border-radius: $border-radius 0 0 $border-radius;
+    }
+
+    &:last-of-type {
+      border-radius: 0 $border-radius $border-radius 0;
+    }
+
+    &[aria-pressed="true"] {
+      position: relative;
+      border-color: $darker-gray;
+      background-color: $darker-gray;
+      color: #fff;
+    }
+
+    small {
+      opacity: 0.7;
+    }
+  }
+}
+
+.nw-temp__label {
+  margin-right: 0.6em;
+  color: $gray;
+  font-weight: bold;
+}
+
+@include breakpoint(max-width $small) {
+  .nw {
+    padding: 1em 0.75em;
+  }
+
+  .nw-bar {
+    grid-template-columns: 5.5em minmax(0, 1fr) 3em;
+    gap: 0.5em;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nw-word--last,
+  .nw-cursor,
+  .is-vec .nw-dot--read,
+  .is-vec .nw-arrow,
+  .is-score .nw-cand {
+    animation: none;
+  }
+
+  .nw-bar__ghost,
+  .nw-bar__fill {
+    transition: none;
+  }
+}
