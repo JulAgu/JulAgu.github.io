@@ -6,7 +6,9 @@ excerpt: "Une visualisation interactive de la prédiction du mot suivant dans un
 author_profile: true
 ---
 
-Un modèle de langage comme ChatGPT ou Claude écrit **un mot à la fois**. Il lit le texte déjà écrit et transforme chaque mot en vecteur, c'est-à-dire en une liste de nombres qui le place dans un espace sémantique (qui represente les signification des mots). Il combine ces vecteurs en un seul vecteur de *contexte*, donne une probabilité à chaque mot suivant possible, en tire un au hasard, l'ajoute au texte et recommence. Cliquez sur `Mot suivant` pour le voir faire.
+Un modèle de langage comme ChatGPT ou Claude génère du texte un mot à la fois. Pour cela, il analyse le texte déjà écrit et convertit chaque mot en un vecteur, c’est-à-dire une liste de nombres qui représente sa signification dans un espace sémantique. Il combine ensuite ces vecteurs pour construire une représentation du contexte. À partir de celle-ci, il calcule la probabilité des différents mots pouvant suivre, en sélectionne un, l’ajoute au texte, puis répète ce processus jusqu’à obtenir une réponse complète.
+
+Cliquez sur `Mot suivant` pour le voir faire.
 
 <div class="nw" id="nw">
   <ol class="nw-steps" aria-hidden="true">
@@ -59,11 +61,14 @@ Un modèle de langage comme ChatGPT ou Claude écrit **un mot à la fois**. Il l
 À observer
 ------
 
-- **Les mots sont des points, et proche veut dire apparenté.** Chaque mot est stocké sous forme de vecteur, que l'on peut se représenter comme une position dans un espace où les mots d'usage semblable se regroupent : les lieux avec les lieux, les actions avec les actions. Le modèle mélange les vecteurs du texte déjà lu en un seul *vecteur de contexte*, la flèche verte. Les mots situés là où elle pointe obtiennent les meilleures notes. Regardez la flèche passer des lieux aux petits mots puis aux actions à mesure que la phrase avance.
-- **Le texte déjà écrit fixe les chances.** Après *«a traversé la rue pour»*, les verbes *attraper*, *chercher*, *saluer* et *retrouver* ont tous du sens, mais certains conviennent mieux que d'autres. Changez un mot plus tôt dans la phrase et toute la liste des candidats change.
-- **Le modèle tire au sort ; il ne prend pas simplement le premier mot.** La plupart du temps, la barre la plus longue gagne, mais pas toujours. C'est pourquoi une même question peut recevoir des réponses différentes.
-- **La température règle l'audace du tirage.** Les barres en pointillés montrent les probabilités d'origine du modèle. *Prudent* accentue l'avance du favori : le texte devient prévisible. *Créatif* aplatit les barres : les mots peu probables gagnent plus souvent et le texte devient plus surprenant (et plus souvent faux).
+- **Les mots sont représentés par des points, et leur proximité traduit une certaine similarité.** Chaque mot est encodé sous forme de vecteur, que l'on peut imaginer comme une position dans un espace où les mots ayant des usages similaires se regroupent : les lieux avec les lieux, les actions avec les actions, etc. Le modèle combine les vecteurs des mots déjà lus pour construire un *vecteur de contexte*, représenté par la flèche verte. Les mots vers lesquels cette flèche pointe obtiennent les scores les plus élevés. Observez comment son orientation évolue des lieux vers les petits mots, puis vers les actions, au fil de la phrase.
 
-Un vrai modèle fonctionne de la même façon, à une bien plus grande échelle. Il choisit parmi environ 100 000 morceaux de mots, et non parmi cinq, et ses probabilités viennent de milliards de nombres appris sur des textes. Ses vecteurs ont des milliers de dimensions, pas deux, et la note d'un mot dépend de l'alignement entre son vecteur et le vecteur de contexte.
+- **Le texte déjà écrit détermine les mots susceptibles de suivre.** Après « a traversé la rue pour », des verbes comme *attraper*, *chercher*, *saluer* ou *retrouver* peuvent tous convenir, mais certains sont plus pertinents que d'autres. Si vous modifiez un mot au début de la phrase, les propositions suivantes changent également.
 
-Inspiré de [Next-word prediction](https://dentro.de/ai/visualizations/next-word-prediction/) sur dentro.de (en anglais), qui montre un vrai modèle faire ce travail pas à pas.
+- **Le modèle effectue un tirage probabiliste : il ne choisit pas systématiquement le mot le plus probable.** En général, le mot ayant le score le plus élevé a davantage de chances d'être sélectionné, mais ce n'est pas toujours le cas. C'est pourquoi une même question peut donner lieu à des réponses différentes.
+
+- **La température influence le degré de diversité du tirage.** Le mode Prudent renforce la préférence pour les mots les plus probables, ce qui rend le texte plus prévisible. À l'inverse, le mode Créatif répartit davantage les probabilités entre les différents mots : les propositions moins probables ont alors plus de chances d'être sélectionnées, rendant le texte plus original, mais potentiellement moins pertinent.
+
+Un modèle de langage réel fonctionne selon un principe similaire, mais à une échelle bien plus importante. Il sélectionne les mots parmi un vocabulaire d'environ 100 000 fragments de mots, et non parmi seulement cinq propositions. Ses probabilités reposent sur des milliards de paramètres appris à partir de vastes ensembles de textes. Ses vecteurs comportent des milliers de dimensions, et non deux. Enfin, le score attribué à chaque mot dépend notamment de son degré d'alignement avec le vecteur de contexte.
+
+Cette visualisation interactive est inspiré de [Next-word prediction](https://dentro.de/ai/visualizations/next-word-prediction/) sur dentro.de (en anglais), qui montre un vrai modèle faire ce travail pas à pas.
