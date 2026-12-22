@@ -13,6 +13,17 @@ I am affiliated to the research unit [UMR MIA](https://mia-ps.inrae.fr/) (Mathé
 
 I apply part of my research work in the form of learning algorithms for specific applications at [Orizera](https://www.orizera.com) (formerly [Agrial](https://www.agrial.com/en/)), France's largest agricultural cooperative, where I serve as an R&D officer.
 
+<figure class="research-signal" aria-hidden="true">
+  <canvas data-research-signal></canvas>
+  <figcaption>
+    <span><i class="rs-key rs-key--latent"></i>real process (unobserved)</span>
+    <span><i class="rs-key rs-key--obs"></i>sparse, noisy observations</span>
+    <span><i class="rs-key rs-key--cand"></i>solutions fitting the data</span>
+    <span><i class="rs-key rs-key--model"></i>knowledge-guided learner</span>
+  </figcaption>
+</figure>
+<script src="{{ site.baseurl }}/assets/js/research-signal.js" defer></script>
+
 News
 ------
 

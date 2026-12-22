@@ -13,10 +13,12 @@
       {% else %}
         <img src="{{ author.avatar | prepend: "/images/" | prepend: base_path }}" class="author__avatar" alt="{{ author.name }}">
       {% endif %}
+      {% comment %} Game of Life toggle, disabled
       <button type="button" class="life-toggle" data-life-toggle aria-pressed="false"
               title="Game of Life">
         <i class="fa-solid fa-border-all" aria-hidden="true"></i>
       </button>
+      {% endcomment %}
     </span>
   </div>
 
